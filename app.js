@@ -277,6 +277,7 @@ function passFilters(it) {
 }
 function badgesOf(it) {
   const b = [];
+  if (it.warn) b.push(`<span class="b no">${esc(it.warn.split(/[.:] /)[0])}</span>`);
   if (done[it.k]) b.push(`<span class="b ok">✅ עשינו (${+done[it.k].slice(8, 10)}.${+done[it.k].slice(5, 7)})</span><button class="b undo" data-done="${it.k}">↺ ביטול</button>`);
   if (it.mine) b.push('<span class="b star">⭐ שלנו</span>');
   if (it.rate >= 3) b.push('<span class="b star">✨ חובה</span>'); else if (it.rate === 2) b.push('<span class="b ok">👍 מומלץ</span>');
@@ -356,7 +357,7 @@ function showItem(k) {
     <div class="in"><h2>${emojiOf(it)} ${esc(it.he)}</h2>${it.en ? `<div class="en muted small" dir="ltr" style="text-align:right">${esc(it.en)}</div>` : ''}
     <div class="muted small">${esc(it.land || '')} ${walkTxt(it)}</div>
     <div class="badges" style="margin:8px 0">${badgesOf(it)}${it.dur ? `<span class="b">⏳ ~${it.dur} דק׳</span>` : ''}</div>
-    ${kids}${liveBox(it)}
+    ${it.warn ? `<div class="warnbox">${esc(it.warn)}</div>` : ''}${kids}${liveBox(it)}
     <p style="line-height:1.6">${esc(it.desc || (parent ? parent.desc : ''))}</p>
     ${it.tip ? `<div class="tipbox">💡 ${esc(it.tip)}</div>` : ''}
     <div class="row gap wrap" style="margin-top:10px">
@@ -484,7 +485,7 @@ function markerIcon(it) {
   return L.divIcon({ className: '', html: `<div class="mk ${it.type} ${big ? 'mine' : ''} ${dn ? 'isdone' : ''}"><span class="emo">${emojiOf(it)}</span>${dn ? '<span class="donemark">✓</span>' : mw}</div>`, iconSize: big ? [40, 40] : [32, 32], iconAnchor: big ? [20, 20] : [16, 16] });
 }
 function popupHtml(it) {
-  return `<div class="pop">${it.img ? `<img src="${esc(it.img.src)}" alt="">` : ''}<h4>${emojiOf(it)} ${esc(it.he)}</h4>
+  return `<div class="pop">${it.img ? `<img src="${esc(it.img.src)}" alt="">` : ''}<h4>${emojiOf(it)} ${esc(it.he)}</h4>${it.warn ? `<div class="small" style="color:#b91c1c">${esc(it.warn.split(/[.:] /)[0])}</div>` : ''}
     <div>${it.type === 'ride' ? waitBadge(it.k) : ''} <span class="muted small">${walkTxt(it)}</span></div>
     <div class="row gap" style="margin-top:6px"><button class="btn sm" data-k="${it.k}">פרטים</button><button class="btn sm ghost" data-addplan="${it.k}">📅</button>${it.type === 'ride' ? `<button class="btn sm ghost" data-done="${it.k}">${done[it.k] ? '↺ ביטול עשינו' : '✓ עשינו'}</button>` : ''}</div></div>`;
 }

@@ -200,3 +200,6 @@ details.donelist summary{cursor:pointer;color:var(--muted);font-size:.9rem;paddi
 details.donelist .pick .em{opacity:.6}
 .toast{left:12px;right:12px;margin:0 auto;width:fit-content;max-width:calc(100vw - 24px);transform:none;border-radius:18px}
 .toast-act{flex:0 0 auto}
+
+/* closures / changes announced for 2027 */
+.warnbox{background:#fff1f2;border:1px solid #fca5a5;color:#991b1b;border-radius:14px;padding:10px 12px;margin:8px 0;line-height:1.5}
