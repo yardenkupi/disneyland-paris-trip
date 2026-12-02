@@ -46,7 +46,7 @@ OFFICIAL_PAGE = {
 # an unclear graphic, or (Hotel New York) a concept-art rendering - the user asked for real photos only.
 NO_OFFICIAL = {"p_arc", "p_laduree", "p_carette", "p_troca", "p_trocagarden", "p_eiffel", "p_champ", "p_bateaux", "p_wilson",
                "p_lux", "p_etoile", "p_auber", "p_cdg", "h_aida", "h_dream", "h_magic", "h_moxy", "h_radisson",
-               "x_station", "x_valdeurope", "x_village", "P2MG66", "heroicWelcome", "P1G103", "h_hny"}
+               "x_station", "x_valdeurope", "x_village", "P2MG66", "heroicWelcome", "P1G103", "h_hny", "d_casagiulia", "x_cdgexp"}
 # Images that show the same ride at another Disney park (illustration only)
 OTHER_PARK = {"P1NA08", "P1NA03", "P1NA01", "P1NA13", "P1NA06", "P1DA09", "P1DA04", "P2EA00", "P2AC02", "P2XA07", "P2XA05"}
 

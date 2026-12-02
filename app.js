@@ -34,7 +34,7 @@ let plan = store.get('dlp.plan', null) || defaultPlan();
 let checks = store.get('dlp.checks', null) || defaultChecks();
 let custom = store.get('dlp.custom', []);
 let done = store.get('dlp.done', {});
-let donelistOpen = false;   // rides we already did: key -> date
+let donelistOpen = false, moreShowsOpen = false;   // rides we already did: key -> date
 const saveDone = () => store.set('dlp.done', done);
 let curDay = TRIP_DAYS.includes(parisDate()) ? parisDate() : TRIP_DAYS[0];
 let kind = 'ride', park = 'all', filt = new Set(), sortBy = 'rate', query = '', listTab = 'check';
@@ -213,9 +213,18 @@ function renderShowsToday() {
     for (const s of l.shows) { const t = Date.parse(s.startTime); if (t > now - 5 * 60000 && parisDate(new Date(t)) === parisDate()) rows.push({ it, t, s }); }
   }
   rows.sort((a, b) => a.t - b.t);
-  $('#showsToday').innerHTML = rows.length ? rows.slice(0, 12).map(({ it, s }) =>
+  const extra = [];
+  for (const x of live.values()) {
+    if (x.entityType !== 'SHOW' || byK.has(x.externalId) || /^reserved/i.test(x.name || '')) continue;
+    const s = (x.showtimes || []).find(s => { const t = Date.parse(s.startTime); return t > now - 5 * 60000 && parisDate(new Date(t)) === parisDate(); });
+    if (s) extra.push({ name: x.name, t: Date.parse(s.startTime), s });
+  }
+  extra.sort((a, b) => a.t - b.t);
+  const more = extra.length ? `<details class="donelist moreshows" ${moreShowsOpen ? 'open' : ''}><summary>✨ עוד ${extra.length} מופעים ומפגשים היום, שלא במדריך</summary>${extra.map(({ name, s }) =>
+    `<div class="show-row"><span dir="ltr">${esc(name)}</span><b>${hhmm(s.startTime)}</b></div>`).join('')}</details>` : '';
+  $('#showsToday').innerHTML = (rows.length ? rows.slice(0, 12).map(({ it, s }) =>
     `<div class="show-row" data-k="${it.k}"><span>${emojiOf(it)} ${esc(it.he)}</span><b>${hhmm(s.startTime)}</b></div>`).join('')
-    : '<p class="muted">אין עוד מופעים היום, או שהפארקים סגורים כרגע.</p>';
+    : '<p class="muted">אין עוד מופעים היום, או שהפארקים סגורים כרגע.</p>') + more;
 }
 function renderDown() {
   const bad = D.items.filter(i => i.type === 'ride').map(i => ({ i, l: liveOf(i.k) })).filter(x => x.l && (x.l.status === 'DOWN' || x.l.status === 'REFURBISHMENT'));
@@ -621,7 +630,7 @@ document.addEventListener('change', e => {
   if (t.id === 'sortSel') { sortBy = t.value; if (sortBy === 'dist' && !pos) { toast('📍 מפעילים מיקום כדי למיין לפי מרחק'); locate(false); } renderPlaces(); }
   if (t.id === 'fileImport' && t.files[0]) t.files[0].text().then(s => { try { applyImport(JSON.parse(s)); } catch { toast('הקובץ לא תקין'); } });
 });
-document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('donelist')) donelistOpen = e.target.open; }, true);
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('donelist')) { if (e.target.classList.contains('moreshows')) moreShowsOpen = e.target.open; else donelistOpen = e.target.open; } }, true);
 $('#q').addEventListener('input', e => { query = e.target.value.trim(); renderPlaces(); });
 $('#sheetWrap').addEventListener('click', e => { if (e.target.id === 'sheetWrap') closeSheet(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
